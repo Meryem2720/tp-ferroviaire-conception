@@ -1,0 +1,59 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam ClassBackgroundColor White
+skinparam ClassBorderColor Black
+skinparam PackageBackgroundColor White
+skinparam PackageBorderColor Black
+hide circle
+package "cartographie (bibliothèque)" {
+  class Gare
+  class CheminDeFer
+  class CartographieService
+}
+package "gestion-app : module trains" {
+  class Train
+  class TrainService
+}
+package "gestion-app : module trajets" {
+  package models {
+    class Trajet {
+      calculerDuree() : Integer
+    }
+    class Arret {
+      numeroQuai : Integer
+      dateHeure : Datetime
+    }
+  }
+  package vues {
+    class TrajetVue
+  }
+  package controller {
+    class TrajetController {
+      creer()
+      modifier()
+      supprimer()
+      rechercher()
+    }
+  }
+  class TrajetService {
+    creer() : Trajet
+    rechercher(gareDepart : String, gareArrivee : String) : List
+    associerTrain(trajet : Trajet, train : Train)
+    associerCheminDeFer(trajet : Trajet, chemin : CheminDeFer)
+    supprimer(trajet : Trajet)
+  }
+}
+Trajet --> "1" Train
+Trajet --> "1..*" CheminDeFer : chemins
+Trajet --> "1" Arret : depart
+Trajet --> "1" Arret : arrivee
+Arret --> "1" Gare
+TrajetController ..> TrajetService
+TrajetController ..> TrajetVue
+TrajetService ..> Trajet
+TrajetService ..> CartographieService
+TrajetService ..> TrainService
+@enduml

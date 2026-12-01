@@ -1,0 +1,56 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam ClassBackgroundColor White
+skinparam ClassBorderColor Black
+skinparam PackageBackgroundColor White
+skinparam PackageBorderColor Black
+hide circle
+package "gestion-app : module trains" {
+  package models {
+    class Train {
+      matricule : String
+      vitesseMax : Integer
+      type : String
+    }
+    class Wagon {
+      numero : Integer
+      nombrePlacesFenetre : Integer
+      nombrePlacesCouloir : Integer
+    }
+  }
+  package vues {
+    class TrainVue
+    class WagonVue
+  }
+  package controller {
+    class TrainController {
+      creer()
+      modifier()
+      supprimer()
+      consulter()
+    }
+    class WagonController {
+      creer()
+      modifier()
+      supprimer()
+    }
+  }
+  class TrainService {
+    creer(matricule : String) : Train
+    rechercher(matricule : String) : Train
+    supprimer(train : Train)
+    nouveauWagon(train : Train) : Wagon
+    retirerWagon(train : Train, wagon : Wagon)
+  }
+}
+Train "1" o-- "1..*" Wagon
+TrainController ..> TrainService
+TrainController ..> TrainVue
+WagonController ..> TrainService
+WagonController ..> WagonVue
+TrainService ..> Train
+TrainService ..> Wagon
+@enduml

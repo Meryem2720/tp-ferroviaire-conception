@@ -1,0 +1,45 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam ClassBackgroundColor White
+skinparam ClassBorderColor Black
+skinparam PackageBackgroundColor White
+skinparam PackageBorderColor Black
+hide circle
+package "cartographie (bibliothèque)" {
+  package models {
+    class Gare {
+      nom : String
+      nombreQuais : Integer
+    }
+    class CheminDeFer {
+      distance : Double
+    }
+    class Voie {
+      vitesseMax : Integer
+      sens : String
+    }
+    class Aiguillage
+  }
+  class CartographieService {
+    creerGare(nom : String, nombreQuais : Integer) : Gare
+    modifierGare(gare : Gare)
+    supprimerGare(gare : Gare)
+    creerCheminDeFer(a : Gare, b : Gare, distance : Double) : CheminDeFer
+    modifierCheminDeFer(chemin : CheminDeFer)
+    supprimerCheminDeFer(chemin : CheminDeFer)
+    associerGare(chemin : CheminDeFer, gare : Gare)
+    associerChemins(chemin1 : CheminDeFer, chemin2 : CheminDeFer)
+    ajouterVoie(chemin : CheminDeFer, vitesseMax : Integer, sens : String) : Voie
+    calculerDistance(chemins : List) : Double
+  }
+}
+CheminDeFer "*" --> "2" Gare
+CheminDeFer "1" *-- "1..*" Voie
+Aiguillage --> "2..*" Voie
+CartographieService ..> Gare
+CartographieService ..> CheminDeFer
+CartographieService ..> Voie
+@enduml

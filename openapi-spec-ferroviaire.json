@@ -1,0 +1,269 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API ferroviaire",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "paths": {
+    "/train/consulter": {
+      "get": {
+        "tags": [
+          "Train"
+        ],
+        "summary": "Consulter un train par son matricule",
+        "operationId": "consulterTrain",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Train trouvé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Train"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Train inconnu"
+          }
+        }
+      }
+    },
+    "/trajet/rechercher": {
+      "get": {
+        "tags": [
+          "Trajet"
+        ],
+        "summary": "Chercher les trajets entre deux gares",
+        "operationId": "rechercherTrajet",
+        "parameters": [
+          {
+            "name": "gareDepart",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gareArrivee",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des trajets correspondants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Trajet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservation": {
+      "post": {
+        "tags": [
+          "Reservation"
+        ],
+        "summary": "Réserver un trajet",
+        "operationId": "reserverTrajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeReservation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Réservation créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trajet inconnu"
+          },
+          "409": {
+            "description": "Plus de place disponible"
+          }
+        }
+      }
+    },
+    "/reservation/{id}": {
+      "delete": {
+        "tags": [
+          "Reservation"
+        ],
+        "summary": "Annuler une réservation",
+        "operationId": "annulerReservation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Réservation annulée"
+          },
+          "404": {
+            "description": "Réservation inconnue"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Wagon": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer"
+          },
+          "nombrePlacesFenetre": {
+            "type": "integer"
+          },
+          "nombrePlacesCouloir": {
+            "type": "integer"
+          }
+        }
+      },
+      "Train": {
+        "type": "object",
+        "properties": {
+          "matricule": {
+            "type": "string"
+          },
+          "vitesseMax": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TER",
+              "TGV"
+            ]
+          },
+          "wagons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Wagon"
+            }
+          }
+        }
+      },
+      "Trajet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gareDepart": {
+            "type": "string"
+          },
+          "quaiDepart": {
+            "type": "integer"
+          },
+          "heureDepart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "gareArrivee": {
+            "type": "string"
+          },
+          "heureArrivee": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dureeMinutes": {
+            "type": "integer"
+          },
+          "train": {
+            "$ref": "#/components/schemas/Train"
+          }
+        }
+      },
+      "DemandeReservation": {
+        "type": "object",
+        "required": [
+          "trajetId",
+          "typePlace"
+        ],
+        "properties": {
+          "trajetId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "typePlace": {
+            "type": "string",
+            "enum": [
+              "FENETRE",
+              "COULOIR"
+            ]
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "trajetId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "typePlace": {
+            "type": "string",
+            "enum": [
+              "FENETRE",
+              "COULOIR"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

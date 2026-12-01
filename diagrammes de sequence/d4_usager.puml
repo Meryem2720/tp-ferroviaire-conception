@@ -1,0 +1,47 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam ClassBackgroundColor White
+skinparam ClassBorderColor Black
+skinparam PackageBackgroundColor White
+skinparam PackageBorderColor Black
+hide circle
+package "gestion-app : module trajets" {
+  class TrajetController {
+    rechercher()
+  }
+}
+package "gestion-app : module trains" {
+  class TrainController {
+    consulter()
+  }
+}
+package "usager-app" {
+  package models {
+    class Reservation {
+      typePlace : String
+    }
+  }
+  package vues {
+    class ReservationVue
+  }
+  package controller {
+    class ReservationGestionController {
+      reserver()
+      annuler()
+      chercherTrajet()
+    }
+  }
+  class ReservationService {
+    reserver(trajet : Trajet, typePlace : String) : Reservation
+    annuler(reservation : Reservation)
+  }
+}
+ReservationGestionController ..> ReservationService
+ReservationGestionController ..> ReservationVue
+ReservationService ..> Reservation
+ReservationService ..> TrajetController : REST
+ReservationService ..> TrainController : REST
+@enduml
